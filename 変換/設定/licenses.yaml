@@ -1,0 +1,18 @@
+# 素幌世界Wikiのライセンスを書く場所。変換.mjs が、このファイルをそのままキットへ渡す。
+# licenses の下の名前と、並べる数は自由。default は、license: の指定がない全ページに出る。
+#
+# 種類が決まったら、default は変えずに licenses へ足し、その種類のページにだけ付ける。
+#   真DBの項目、β版の資料：「変換の設定.mjs」の itemLicense と beta.license に、付けた名前を書く
+#   Wiki記事：それぞれの記事の license に、付けた名前を書く
+#
+# 書き方の例（まだ使っていない）：
+#   記事用:
+#     text: この記事は {license} の下で公開されています。
+#     name: CC BY-SA 4.0
+#     url: https://creativecommons.org/licenses/by-sa/4.0/
+
+default: 未設定
+
+licenses:
+  未設定:
+    text: 設定するとライセンスがここに表示されます。

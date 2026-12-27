@@ -1,0 +1,86 @@
+# 掲載データから素幌世界Wikiのサイトを作り、リンク切れを調べる。
+# ふだん（mainに送ったとき）は、作れるかを確かめるだけで、公開しない。
+# 公開するのは、GitHubの「Actions」の画面で「Run workflow」を押し、「公開する」に印を付けたときだけ。
+name: サイトを作る
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "公開する（印を付けなければ、作れるかを確かめるだけ）"
+        type: boolean
+        default: false
+
+env:
+  # サイトを作るのに使うキットのコミット。ブランチの名前は書かず、必ずコミットの番号を書く。
+  # 新しいキットを使うときは、PCで確かめ、キットをGitHubへ送ってから、ここを書き換える。
+  KIT_COMMIT: 022a93d24823ca74b5da728d39bde88bfc83966e
+  ASTRO_TELEMETRY_DISABLED: "1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 作って調べる
+    runs-on: ubuntu-latest
+    steps:
+      # PCの「共同創作DB」と同じ並び（soboro-world の隣に wiki-kit/soboro-engine）に置く
+      - name: 掲載データと変換を置く
+        uses: actions/checkout@v7
+        with:
+          path: soboro-world
+
+      - name: 決めたコミットのキットを置く
+        uses: actions/checkout@v7
+        with:
+          repository: qhqhTerra/worldbuilding-wiki-kit
+          ref: ${{ env.KIT_COMMIT }}
+          path: wiki-kit/soboro-engine
+
+      - name: Node.js を用意する
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: wiki-kit/soboro-engine/package-lock.json
+
+      - name: キットの部品を入れる
+        working-directory: wiki-kit/soboro-engine
+        run: npm ci
+
+      - name: 変換して、サイトを作る
+        working-directory: soboro-world/変換
+        run: node 作る.mjs
+
+      - name: リンク切れを調べる
+        working-directory: soboro-world/変換
+        run: node リンクを調べる.mjs
+
+      - name: 公開するサイトを預ける
+        if: ${{ inputs.publish && github.ref == 'refs/heads/main' }}
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: wiki-kit/soboro-engine/dist
+
+  deploy:
+    name: 公開する
+    if: ${{ inputs.publish && github.ref == 'refs/heads/main' }}
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: GitHub Pages に公開する
+        id: deployment
+        uses: actions/deploy-pages@v5
