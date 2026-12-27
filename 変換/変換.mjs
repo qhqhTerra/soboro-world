@@ -1,12 +1,13 @@
 /**
  * 掲載データ（1項目1ファイルのMarkdown）を、汎用キットの data/ の形に変換する。正本は書き換えない。
  * 読むだけの場所：soboro-world/掲載データ（Wiki記事と画像、真DBとβ版の写し）。書き出す場所：このフォルダの「変換したデータ」。
- * 言葉と決まりは「設定/変換の設定.mjs」にある。使い方：node 変換.mjs
+ * 言葉と決まりは「設定/変換の設定.mjs」にある。使い方：node 変換.mjs（後ろに「節を見る」と付けると、β版の資料のどの節につないだかも出す）
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { COPY, HERE, readDocument, yaml } from './資料を読む.mjs';
 import { convertConfig as config } from './設定/変換の設定.mjs';
+import { linkSections, readSections } from './節を探す.mjs';
 
 const OUT = path.join(HERE, '変換したデータ');
 const { namespace, regions: REGIONS, types: TYPES, beta: betaConfig } = config;
@@ -19,7 +20,7 @@ const readAll = (dir) =>
 const items = readAll('items');
 const beta = readAll('beta').map((d) => {
   const [, number, title] = d.file.match(betaConfig.filePattern);
-  return { ...d, id: d.meta.doc_id, number, name: title.replace(/_/g, ' ') };
+  return { ...d, id: d.meta.doc_id, number, name: title.replace(/_/g, ' '), sections: readSections(d.body) };
 });
 
 // ---- Wiki記事。書き間違いがあれば、書き出す前に止まる ----
@@ -59,20 +60,33 @@ const linkItems = (body) =>
   });
 
 // ---- β版の資料への案内 ----
+const linked = []; // つないだ節
+const unlinked = []; // 節が見つからず、資料の先頭へのリンクだけになった案内
 const findBeta = (key) => beta.find((b) => [b.name, b.number].includes(key) || b.name === `${key}${betaConfig.mentionSuffix}`);
+/** 案内の文の中の節もつなぐ。資料の名前の後の「（S01）」「の」は飛ばし、「：」か括弧の閉じか次のリンクまでを見る。 */
 const linkBetaMentions = (body, file) =>
-  betaConfig.mentions.reduce((text, pattern) => text.replace(pattern, (mention, key) => {
-    const doc = findBeta(key);
-    if (!doc) warnings.push(`${file}：案内「${mention}」の資料が見つからない`);
-    return doc ? `[[${doc.id}|${mention.replace(/`/g, '').trim()}]]` : mention;
-  }), body);
+  betaConfig.mentions.reduce((text, pattern) => {
+    const withTail = new RegExp(`${pattern.source}((?:（(?:S\\d+[a-z]?|SOBORO_\\w+)）)?の?)((?:(?!\\[\\[)[^：）|\\n]){0,80})`, pattern.flags);
+    return text.replace(withTail, (full, key, joint, tail) => {
+      const mention = full.slice(0, full.length - joint.length - tail.length);
+      const doc = findBeta(key);
+      if (!doc) warnings.push(`${file}：案内「${mention}」の資料が見つからない`);
+      if (!doc) return full;
+      return `[[${doc.id}|${mention.replace(/`/g, '').trim()}]]${joint}${linkSections(tail, doc, linked)}`;
+    });
+  }, body);
 
-/** derived_from（例：soboro-04-oihhi-kajiya [531]）を、読める名前とリンクの箇条書きにする。 */
+/** derived_from（例：soboro-04-oihhi-kajiya [531]）を、読める名前と、該当する節へのリンクの箇条書きにする。 */
 function sourceLine(raw, file) {
   const [id, ...rest] = raw.split(' ');
   const where = rest.length > 0 ? `：${rest.join(' ')}` : '';
   const doc = beta.find((b) => b.id === id);
-  if (doc) return `- [[${doc.id}|${betaConfig.label}「${doc.name}」]]${where}`;
+  if (doc) {
+    const before = linked.length;
+    const sections = linkSections(where, doc, linked);
+    if (where && linked.length === before) unlinked.push(`${file}：${raw}`);
+    return `- [[${doc.id}|${betaConfig.label}「${doc.name}」]]${sections}`;
+  }
   if (!config.otherSources[id]) warnings.push(`${file}：derived_from「${raw}」の資料が分からない`);
   return `- ${config.otherSources[id] ?? id}${where}`;
 }
@@ -181,4 +195,6 @@ save('navigation.yaml', { sidebar: [
   { title: '種別', items: cat(TYPES) },
 ] });
 console.log(`記事 ${articles.length}、項目 ${items.length}、${betaConfig.label}の資料 ${beta.length} を変換した`);
+console.log(`${betaConfig.label}の資料の節へのリンク ${linked.length}、節が分からず資料の先頭につないだ案内 ${unlinked.length}`);
+if (process.argv.includes('節を見る')) for (const l of [...linked.map((x) => `${x.word} → ${x.heading}`), ...unlinked.map((x) => `先頭のまま：${x}`)]) console.log(l);
 for (const w of warnings) console.log(`[注意] ${w}`);
