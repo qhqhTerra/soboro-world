@@ -2,11 +2,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const KIT = path.join(HERE, '..', '..', 'wiki-kit', 'soboro-engine');
-/** 掲載データの置き場。記事 と 画像 は直接直す正本、items と beta は真DBとβ版の写し */
+/** このPCでの場所を書いたファイル。GitHubには上げていないので、ないこともある */
+const placeFile = path.join(HERE, '設定', '正本の場所.mjs');
+const place = fs.existsSync(placeFile) ? await import(pathToFileURL(placeFile).href) : {};
+/** キットの場所。上のファイルに書いていなければ、soboro-world の隣の wiki-kit/soboro-engine */
+export const KIT = place.kit ?? path.join(HERE, '..', '..', 'wiki-kit', 'soboro-engine');
+/** 変換の結果を書き出す場所。作るたびに全部書き直すので、正本のフォルダには置かず、キットの隣に置く */
+export const OUT = path.join(KIT, '..', '変換したデータ');
+/** 掲載データの置き場。記事 と 画像 は直接直す正本、items と beta は現行設定DBと設定変遷DBの写し */
 export const COPY = path.join(HERE, '..', '掲載データ');
 export const yaml = createRequire(path.join(KIT, 'package.json'))('js-yaml');
 

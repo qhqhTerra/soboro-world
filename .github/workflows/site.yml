@@ -31,7 +31,7 @@ jobs:
     name: 作って調べる
     runs-on: ubuntu-latest
     steps:
-      # PCの「共同創作DB」と同じ並び（soboro-world の隣に wiki-kit/soboro-engine）に置く
+      # soboro-world の隣に wiki-kit/soboro-engine を置く。変換は、場所の設定がなければ、ここにあるキットを使う
       - name: 掲載データと変換を置く
         uses: actions/checkout@v7
         with:

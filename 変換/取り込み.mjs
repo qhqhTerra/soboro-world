@@ -1,5 +1,5 @@
 /**
- * 正本（真DBとβ版）→ 掲載データ の取り込み。正本は書き換えない。
+ * 正本（現行設定DBと設定変遷DB）→ 掲載データ の取り込み。正本は書き換えない。
  *   node 取り込み.mjs            正本との違いを見るだけ
  *   node 取り込み.mjs 書き込む   掲載データを正本に合わせる
  * 掲載データは正本の写しなので、直接は直さない。正本を直してから、もう一度取り込む。
@@ -42,14 +42,14 @@ function readSource(label, files, idKey, required) {
   return docs;
 }
 
-const items = readSource('真DB', fs.readdirSync(sources.items)
+const items = readSource('現行設定DB', fs.readdirSync(sources.items)
   .filter((f) => f.endsWith('.md') && !config.notItem.test(f))
   .map((f) => path.join(sources.items, f)), 'id', ['id', 'name', 'type', 'region', 'updated']);
 for (const { file, meta } of items) {
   if (meta.region && !config.regions[meta.region]) problems.push(`${file}：地域「${meta.region}」が「変換の設定」にない`);
   if (meta.type && !config.types[meta.type]) problems.push(`${file}：種別「${meta.type}」が「変換の設定」にない`);
 }
-const beta = readSource('β版', fs.readdirSync(sources.beta, { recursive: true }).map(String)
+const beta = readSource('設定変遷DB', fs.readdirSync(sources.beta, { recursive: true }).map(String)
   .filter((f) => config.beta.filePattern.test(path.basename(f)))
   .map((f) => path.join(sources.beta, f)), 'doc_id', ['doc_id']);
 
@@ -63,7 +63,7 @@ let total = 0;
 for (const [name, docs] of [['items', items], ['beta', beta]]) {
   const dir = path.join(COPY, name);
   fs.mkdirSync(dir, { recursive: true });
-  const before = new Map(fs.readdirSync(dir).map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')]));
+  const before = new Map(fs.readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')]));
   const now = new Set(docs.map((d) => d.file));
   const added = docs.filter((d) => !before.has(d.file));
   const changed = docs.filter((d) => before.has(d.file) && before.get(d.file) !== d.text);

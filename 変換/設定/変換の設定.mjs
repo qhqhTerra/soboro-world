@@ -1,18 +1,18 @@
-/** 真DBとβ版を汎用キットの形に変換するときの、素幌世界だけの言葉と決まり。 */
+/** 現行設定DBと設定変遷DBを汎用キットの形に変換するときの、素幌世界だけの言葉と決まり。 */
 export const convertConfig = {
-  notItem: /^(README|要確認_|提案メモ_)/, // 真DBのフォルダ直下の .md のうち、項目ではないもの
+  notItem: /^(README|要確認_|提案メモ_)/, // 現行設定DBのフォルダ直下の .md のうち、項目ではないもの
 
-  // 真DBの項目の名前の頭に付ける語（97k §9.14、§9.15）。idはURLの頭にも付く。
+  // 現行設定DBの項目の名前の頭に付ける語（97k §9.14、§9.15）。idはURLの頭にも付く。
   // mark は、記事がないときの赤リンクに添える印。書かなければ name が印になる
   namespace: { id: 'db', name: 'データベース', mark: 'DB', fallback: true },
 
   // 「更新者」と「どう更新したか」に出す文。【仮】ユーザーが決めた名前ではない。
-  // 項目ごとに変えるときは、真DBのMarkdownの front matter に次の項目を書く（どれも省略できる）
+  // 項目ごとに変えるときは、現行設定DBのMarkdownの front matter に次の項目を書く（どれも省略できる）
   //   updated_by: 更新した人　　recorded_by: 代わりに反映した人　　update_note: どう更新したか
   defaultEditor: '素幌世界データベース',
   defaultUpdateNote: 'AIによる要約',
 
-  itemLicense: '', // 真DBの項目に付けるライセンス。licenses.yaml に書いた名前。空なら default のものが出る
+  itemLicense: '', // 現行設定DBの項目に付けるライセンス。licenses.yaml に書いた名前。空なら default のものが出る
 
   // 一覧をたどるためのカテゴリ。汎用キットのカテゴリのidは英数字なので、対応を決めておく
   regions: {
@@ -26,20 +26,20 @@ export const convertConfig = {
   },
   ideaType: 'アイディア',
 
-  articleLead: 'この項目のWiki記事', // 同じ名前の記事があるとき、真DBの項目の上に出す
+  articleLead: 'この項目のWiki記事', // 同じ名前の記事があるとき、現行設定DBの項目の上に出す
   imageInfoFile: '画像の情報.yaml', // 掲載データ/画像 の中で、作者や出典を書くファイル
 
   beta: {
-    label: 'β版',
-    license: '', // β版の資料に付けるライセンス。書き方は itemLicense と同じ
+    label: '設定変遷DB',
+    license: '', // 設定変遷DBの資料に付けるライセンス。書き方は itemLicense と同じ
     // 載せるファイル。別冊（02b、03b、04b）と90番台は載せない。1つ目の括弧が番号、2つ目が題名
     filePattern: /^SOBORO_(00|01|02a|03a|04a|S\d+[a-z]?)_(.+)\.md$/,
-    notice: 'これはβ版の資料（仮の要約と記録）です。古い設定や案も含みます。今の設定は、各項目のページを見てください。',
+    notice: 'これは設定変遷DBの資料（仮の要約と記録）です。古い設定や案も含みます。今の設定は、各項目のページを見てください。',
     // 本文の中で資料を案内するときの書き方。括弧の中が題名か番号
     mentions: [
-      /β版「([^」]+)」/g,
-      /β版 ?`?SOBORO_([0-9A-Za-z]+)(?:_[^\s`「\]]+)?`?/g,
-      /(?<!β版「)シナリオ集成「([^」]+)」/g,
+      /設定変遷DB「([^」]+)」/g,
+      /設定変遷DB ?`?SOBORO_([0-9A-Za-z]+)(?:_[^\s`「\]]+)?`?/g,
+      /(?<!設定変遷DB「)シナリオ集成「([^」]+)」/g,
       /『([^』]+ シナリオ集成)』/g,
     ],
     mentionSuffix: ' シナリオ集成', // 題名のこの部分は、案内では省かれることがある
@@ -70,7 +70,7 @@ export const convertConfig = {
     'database.search_placeholder': '名前や別名で検索',
     'database.fields.name': '名前',
     'database.fields.body_kind': 'ページの種類',
-    'database.fields.attributes': { tone: 'hidden' }, // 真DBの項目に、政体や首都の欄がないので、列ごと出さない
+    'database.fields.attributes': { tone: 'hidden' }, // 現行設定DBの項目に、政体や首都の欄がないので、列ごと出さない
     'database.fields.page_label': { tone: 'hidden' }, // キットの「ラベル」の機能を使っていないので、列ごと出さない
     'database.sort.name': '名前の順',
     'database.sort.type': '種別の順',
@@ -99,6 +99,6 @@ export const convertConfig = {
     'article.edit_history.default_role': '更新者',
     'llms.articles.heading': 'Wiki記事（優先して参照）',
     'llms.database.heading': 'データベースのページ',
-    'llms.priority_note': '優先して参照する順番：①Wiki記事、②データベースのページ、③β版の資料（古い設定や案を含む）。',
+    'llms.priority_note': '優先して参照する順番：①Wiki記事、②データベースのページ、③設定変遷DBの資料（古い設定や案を含む）。',
   },
 };

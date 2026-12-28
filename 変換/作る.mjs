@@ -8,13 +8,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
+import { HERE as here, KIT as kit, OUT } from './資料を読む.mjs';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const kit = path.join(here, '..', '..', 'wiki-kit', 'soboro-engine');
 Object.assign(process.env, {
   ASTRO_TELEMETRY_DISABLED: '1',
-  WBK_DATA_DIR: path.join(here, '変換したデータ'), // 汎用キットに初めからある、データと設定を外から読む仕組み
+  WBK_DATA_DIR: OUT, // 汎用キットに初めからある、データと設定を外から読む仕組み
   WBK_SITE_CONFIG: path.join(here, '設定', 'site.config.mjs'),
 });
 const run = (args, cwd) => spawnSync(process.execPath, args, { cwd, stdio: 'inherit' }).status === 0;

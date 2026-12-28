@@ -1,15 +1,14 @@
 /**
  * 掲載データ（1項目1ファイルのMarkdown）を、汎用キットの data/ の形に変換する。正本は書き換えない。
- * 読むだけの場所：soboro-world/掲載データ（Wiki記事と画像、真DBとβ版の写し）。書き出す場所：このフォルダの「変換したデータ」。
- * 言葉と決まりは「設定/変換の設定.mjs」にある。使い方：node 変換.mjs（後ろに「節を見る」と付けると、β版の資料のどの節につないだかも出す）
+ * 読むだけの場所：soboro-world/掲載データ（Wiki記事と画像、現行設定DBと設定変遷DBの写し）。書き出す場所：キットの隣の「変換したデータ」。
+ * 言葉と決まりは「設定/変換の設定.mjs」にある。使い方：node 変換.mjs（後ろに「節を見る」と付けると、設定変遷DBの資料のどの節につないだかも出す）
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { COPY, HERE, readDocument, yaml } from './資料を読む.mjs';
+import { COPY, HERE, OUT, readDocument, yaml } from './資料を読む.mjs';
 import { convertConfig as config } from './設定/変換の設定.mjs';
 import { linkSections, readSections } from './節を探す.mjs';
 
-const OUT = path.join(HERE, '変換したデータ');
 const { namespace, regions: REGIONS, types: TYPES, beta: betaConfig } = config;
 const dump = (v) => yaml.dump(v, { lineWidth: -1 });
 const list = (v) => (Array.isArray(v) ? v : v ? [v] : []).map(String);
@@ -45,7 +44,7 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-// ---- 名前か別名 → 真DBの項目（項目名が先、別名が後） ----
+// ---- 名前か別名 → 現行設定DBの項目（項目名が先、別名が後） ----
 const fullName = (name) => `${namespace.name}:${name}`;
 const itemByName = new Map(items.map((d) => [d.meta.name, d.meta.name]));
 for (const { meta } of items) {
@@ -59,7 +58,7 @@ const linkItems = (body) =>
     return `[[${fullName(hit)}|${(label ?? target).trim()}]]`;
   });
 
-// ---- β版の資料への案内 ----
+// ---- 設定変遷DBの資料への案内 ----
 const linked = []; // つないだ節
 const unlinked = []; // 節が見つからず、資料の先頭へのリンクだけになった案内
 const findBeta = (key) => beta.find((b) => [b.name, b.number].includes(key) || b.name === `${key}${betaConfig.mentionSuffix}`);
@@ -157,7 +156,7 @@ for (const { file, meta, body } of articles) {
 // 画像と、その作者や出典を書いた一覧
 const imageDir = path.join(COPY, '画像');
 const imageFiles = fs.existsSync(imageDir)
-  ? fs.readdirSync(imageDir, { recursive: true }).map(String).filter((f) => fs.statSync(path.join(imageDir, f)).isFile()) : [];
+  ? fs.readdirSync(imageDir, { recursive: true }).map(String).filter((f) => path.basename(f) !== 'desktop.ini' && fs.statSync(path.join(imageDir, f)).isFile()) : [];
 for (const f of imageFiles) {
   const to = path.join(OUT, ...(f === config.imageInfoFile ? ['media.yaml'] : ['media', f]));
   fs.mkdirSync(path.dirname(to), { recursive: true });
