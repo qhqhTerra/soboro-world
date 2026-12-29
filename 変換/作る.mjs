@@ -35,9 +35,7 @@ if (!mode) {
 async function watch() {
   const { sources } = await import('./設定/正本の場所.mjs');
   // キットの src（画面の部品と色）は、Astroが自分で見張る
-  const data = path.join(here, '..', '掲載データ');
-  const watched = [sources.items, sources.beta, path.join(data, '記事'), path.join(data, '画像'), path.join(here, '設定'), path.join(kit, 'scripts')];
-  for (const name of ['記事', '画像']) fs.mkdirSync(path.join(data, name), { recursive: true });
+  const watched = [...Object.values(sources), path.join(here, '設定'), path.join(kit, 'scripts')];
   /** 見張るファイルの、更新時刻と大きさの一覧。Googleドライブでも確実なように、毎秒くらべる */
   const snapshot = () => [
     ...watched.flatMap((dir) => fs.readdirSync(dir, { recursive: true }).map((f) => path.join(dir, String(f)))),

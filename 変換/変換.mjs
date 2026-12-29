@@ -1,6 +1,6 @@
 /**
  * 掲載データ（1項目1ファイルのMarkdown）を、汎用キットの data/ の形に変換する。正本は書き換えない。
- * 読むだけの場所：soboro-world/掲載データ（Wiki記事と画像、現行設定DBと設定変遷DBの写し）。書き出す場所：キットの隣の「変換したデータ」。
+ * 読むだけの場所：soboro-world/掲載データ（現行設定DB、設定変遷DB、Wiki記事と画像の写し）。書き出す場所：キットの隣の「変換したデータ」。
  * 言葉と決まりは「設定/変換の設定.mjs」にある。使い方：node 変換.mjs（後ろに「節を見る」と付けると、設定変遷DBの資料のどの節につないだかも出す）
  */
 import fs from 'node:fs';
@@ -140,7 +140,7 @@ for (const b of beta) {
 }
 
 // 記事。ここで扱わない欄（edit_history、license、extra_infobox など）は、書かれたとおりにキットへ渡す
-const toKitImage = (text) => text.replace(/(\]\(<?|src=")\.\.\/画像\//g, '$1/media/');
+const toKitImage = (text) => text.replace(/(\]\(<?|src=")画像\//g, '$1/media/');
 for (const { file, meta, body } of articles) {
   const { id, historical_names: former, start_year: start, end_year: end, image, ...rest } = meta;
   const aliases = [...new Set([...list(meta.aliases), ...list(former)])];
@@ -154,7 +154,7 @@ for (const { file, meta, body } of articles) {
   }, toKitImage(linkBetaMentions(body, file)), 'article');
 }
 // 画像と、その作者や出典を書いた一覧
-const imageDir = path.join(COPY, '画像');
+const imageDir = path.join(COPY, '記事', '画像');
 const imageFiles = fs.existsSync(imageDir)
   ? fs.readdirSync(imageDir, { recursive: true }).map(String).filter((f) => path.basename(f) !== 'desktop.ini' && fs.statSync(path.join(imageDir, f)).isFile()) : [];
 for (const f of imageFiles) {

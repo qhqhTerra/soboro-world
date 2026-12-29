@@ -1,8 +1,9 @@
 /** 素幌世界のサイトの名前と、使うキットの機能の選択。キットの site.config.mjs の代わりに読まれる。 */
 import fs from 'node:fs';
+import path from 'node:path';
 
-// 画像が1枚もない間は、画像の一覧を出さない（「変換したデータ/media」は、画像があるときだけ作られる）
-const hasImages = fs.existsSync(new URL('../変換したデータ/media', import.meta.url));
+// 画像が1枚もない間は、画像の一覧を出さない（「変換したデータ」の media は、画像があるときだけ作られる。場所は 作る.mjs が WBK_DATA_DIR で渡す）
+const hasImages = fs.existsSync(path.join(process.env.WBK_DATA_DIR ?? '', 'media'));
 
 export const siteConfig = {
   siteName: '素幌世界',

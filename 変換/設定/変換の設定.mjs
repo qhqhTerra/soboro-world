@@ -1,6 +1,6 @@
 /** 現行設定DBと設定変遷DBを汎用キットの形に変換するときの、素幌世界だけの言葉と決まり。 */
 export const convertConfig = {
-  notItem: /^(README|要確認_|提案メモ_)/, // 現行設定DBのフォルダ直下の .md のうち、項目ではないもの
+  notItem: /^(README|要確認_|提案メモ_)/, // 現行設定DBとWiki記事のフォルダ直下の .md のうち、載せないもの
 
   // 現行設定DBの項目の名前の頭に付ける語（97k §9.14、§9.15）。idはURLの頭にも付く。
   // mark は、記事がないときの赤リンクに添える印。書かなければ name が印になる
@@ -27,7 +27,7 @@ export const convertConfig = {
   ideaType: 'アイディア',
 
   articleLead: 'この項目のWiki記事', // 同じ名前の記事があるとき、現行設定DBの項目の上に出す
-  imageInfoFile: '画像の情報.yaml', // 掲載データ/画像 の中で、作者や出典を書くファイル
+  imageInfoFile: '画像の情報.yaml', // 03_Wiki記事/画像 の中で、作者や出典を書くファイル
 
   beta: {
     label: '設定変遷DB',

@@ -1,5 +1,5 @@
 /**
- * 正本（現行設定DBと設定変遷DB）→ 掲載データ の取り込み。正本は書き換えない。
+ * 正本（現行設定DB、設定変遷DB、Wiki記事と画像）→ 掲載データ の取り込み。正本は書き換えない。
  *   node 取り込み.mjs            正本との違いを見るだけ
  *   node 取り込み.mjs 書き込む   掲載データを正本に合わせる
  * 掲載データは正本の写しなので、直接は直さない。正本を直してから、もう一度取り込む。
@@ -19,7 +19,6 @@ if (mode && mode !== '書き込む') {
 
 const problems = [];
 function readSource(label, files, idKey, required) {
-  if (files.length === 0) problems.push(`${label}：取り込むファイルがない。正本の場所を確かめる`);
   const docs = [];
   const seen = new Map();
   for (const f of files) {
@@ -45,13 +44,28 @@ function readSource(label, files, idKey, required) {
 const items = readSource('現行設定DB', fs.readdirSync(sources.items)
   .filter((f) => f.endsWith('.md') && !config.notItem.test(f))
   .map((f) => path.join(sources.items, f)), 'id', ['id', 'name', 'type', 'region', 'updated']);
-for (const { file, meta } of items) {
-  if (meta.region && !config.regions[meta.region]) problems.push(`${file}：地域「${meta.region}」が「変換の設定」にない`);
-  if (meta.type && !config.types[meta.type]) problems.push(`${file}：種別「${meta.type}」が「変換の設定」にない`);
-}
+if (items.length === 0) problems.push('現行設定DB：取り込むファイルがない。正本の場所を確かめる');
 const beta = readSource('設定変遷DB', fs.readdirSync(sources.beta, { recursive: true }).map(String)
   .filter((f) => config.beta.filePattern.test(path.basename(f)))
   .map((f) => path.join(sources.beta, f)), 'doc_id', ['doc_id']);
+if (beta.length === 0) problems.push('設定変遷DB：取り込むファイルがない。正本の場所を確かめる');
+
+// Wiki記事は、直下の .md が記事で、「画像」フォルダが画像。まだ1本もなくてもよい
+const filesIn = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true }).map(String) : [])
+  .filter((f) => path.basename(f) !== 'desktop.ini' && fs.statSync(path.join(dir, f)).isFile()) // desktop.ini は、Googleドライブが自動で作る
+  .map((f) => f.replaceAll('\\', '/'));
+if (!fs.existsSync(sources.articles)) problems.push('Wiki記事：フォルダがない。正本の場所を確かめる');
+const inArticles = filesIn(sources.articles);
+const articles = readSource('Wiki記事', inArticles
+  .filter((f) => !f.includes('/') && f.endsWith('.md') && !config.notItem.test(f))
+  .map((f) => path.join(sources.articles, f)), 'id', ['id', 'name', 'type', 'region']);
+const images = inArticles.filter((f) => f.startsWith('画像/')).map((f) => ({ file: f, data: fs.readFileSync(path.join(sources.articles, f)) }));
+for (const f of inArticles) if (!f.startsWith('画像/') && (f.includes('/') || !f.endsWith('.md'))) problems.push(`03_Wiki記事/${f}：記事は 03_Wiki記事 の直下に、画像は「画像」フォルダに置く`);
+
+for (const { file, meta } of [...items, ...articles]) {
+  if (meta.region && !config.regions[meta.region]) problems.push(`${file}：地域「${meta.region}」が「変換の設定」にない`);
+  if (meta.type && !config.types[meta.type]) problems.push(`${file}：種別「${meta.type}」が「変換の設定」にない`);
+}
 
 // 正本に問題があれば、掲載データに触る前に止まる
 if (problems.length > 0) {
@@ -60,13 +74,14 @@ if (problems.length > 0) {
 }
 
 let total = 0;
-for (const [name, docs] of [['items', items], ['beta', beta]]) {
+for (const [name, sourceDocs] of [['items', items], ['beta', beta], ['記事', [...articles, ...images]]]) {
+  const docs = sourceDocs.map((d) => ({ file: d.file, data: d.data ?? Buffer.from(d.text) }));
   const dir = path.join(COPY, name);
   fs.mkdirSync(dir, { recursive: true });
-  const before = new Map(fs.readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')]));
+  const before = new Map(filesIn(dir).map((f) => [f, fs.readFileSync(path.join(dir, f))]));
   const now = new Set(docs.map((d) => d.file));
   const added = docs.filter((d) => !before.has(d.file));
-  const changed = docs.filter((d) => before.has(d.file) && before.get(d.file) !== d.text);
+  const changed = docs.filter((d) => before.has(d.file) && !before.get(d.file).equals(d.data));
   const removed = [...before.keys()].filter((f) => !now.has(f));
   total += added.length + changed.length + removed.length;
   console.log(`${name}：${docs.length}ファイル（追加 ${added.length}、変更 ${changed.length}、削除 ${removed.length}）`);
@@ -74,7 +89,10 @@ for (const [name, docs] of [['items', items], ['beta', beta]]) {
   for (const d of changed) console.log(`  変更 ${d.file}`);
   for (const f of removed) console.log(`  削除 ${f}`);
   if (mode === '書き込む') {
-    for (const d of [...added, ...changed]) fs.writeFileSync(path.join(dir, d.file), d.text);
+    for (const d of [...added, ...changed]) {
+      fs.mkdirSync(path.dirname(path.join(dir, d.file)), { recursive: true });
+      fs.writeFileSync(path.join(dir, d.file), d.data);
+    }
     for (const f of removed) fs.rmSync(path.join(dir, f));
   }
 }

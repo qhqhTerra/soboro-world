@@ -12,7 +12,7 @@ const place = fs.existsSync(placeFile) ? await import(pathToFileURL(placeFile).h
 export const KIT = place.kit ?? path.join(HERE, '..', '..', 'wiki-kit', 'soboro-engine');
 /** 変換の結果を書き出す場所。作るたびに全部書き直すので、正本のフォルダには置かず、キットの隣に置く */
 export const OUT = path.join(KIT, '..', '変換したデータ');
-/** 掲載データの置き場。記事 と 画像 は直接直す正本、items と beta は現行設定DBと設定変遷DBの写し */
+/** 掲載データの置き場。items、beta、記事 は、現行設定DB、設定変遷DB、Wiki記事の写し */
 export const COPY = path.join(HERE, '..', '掲載データ');
 export const yaml = createRequire(path.join(KIT, 'package.json'))('js-yaml');
 
