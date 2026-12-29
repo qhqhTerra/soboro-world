@@ -6,6 +6,9 @@ export const convertConfig = {
   // mark は、記事がないときの赤リンクに添える印。書かなければ name が印になる
   namespace: { id: 'db', name: 'データベース', mark: 'DB', fallback: true },
 
+  // 使い方と書き方のページ。「設定/ヘルプ」に書く。記事の一覧、検索、AI向けの出力には入らない
+  help: { namespace: { id: 'help', name: 'ヘルプ', content: false }, folder: 'ヘルプ', navboxTitle: 'このWikiのヘルプ' },
+
   // 「更新者」と「どう更新したか」に出す文。【仮】ユーザーが決めた名前ではない。
   // 項目ごとに変えるときは、現行設定DBのMarkdownの front matter に次の項目を書く（どれも省略できる）
   //   updated_by: 更新した人　　recorded_by: 代わりに反映した人　　update_note: どう更新したか

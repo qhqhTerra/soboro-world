@@ -141,7 +141,9 @@ for (const b of beta) {
 }
 
 // 記事。ここで扱わない欄（edit_history、license、extra_infobox など）は、書かれたとおりにキットへ渡す
-const toKitImage = (text) => text.replace(/(\]\(<?|src=")画像\//g, '$1/media/');
+// 画像の場所を、キットの書き方に直す。``` や ` で囲んだところは、書いたとおりに見せるので触らない
+const toKitImage = (text) => text.split(/(```[\s\S]*?```|`[^`\n]+`)/)
+  .map((part, i) => (i % 2 ? part : part.replace(/(\]\(<?|src=")画像\//g, '$1/media/'))).join('');
 for (const { file, meta, body } of articles) {
   const { id, historical_names: former, start_year: start, end_year: end, image, ...rest } = meta;
   const aliases = [...new Set([...list(meta.aliases), ...list(former)])];
@@ -163,14 +165,23 @@ for (const f of imageFiles) {
   fs.mkdirSync(path.dirname(to), { recursive: true });
   fs.copyFileSync(path.join(imageDir, f), to);
 }
-// 関連する記事をまとめた枠（Navbox）。キットの書き方のまま渡す
+// 使い方と書き方のページ。サイトの一部なので、正本からは取り込まず、「設定/ヘルプ」から直接読む
+const helpDir = path.join(HERE, '設定', config.help.folder);
+const helpPages = fs.readdirSync(helpDir).filter((f) => f.endsWith('.md')).map((f) => readDocument(path.join(helpDir, f)))
+  .sort((a, b) => a.meta.order - b.meta.order);
+for (const { meta: { id, order, ...rest }, body } of helpPages) {
+  saveEntity(`${config.help.namespace.id}-${id}`, { ...rest, namespace: config.help.namespace.id, link_mode: 'explicit_only' }, toKitImage(body), 'article');
+}
+// 関連する記事をまとめた枠（Navbox）。キットの書き方のまま渡し、ヘルプの枠を足す
 const navboxFile = path.join(COPY, '記事', config.navboxFile);
-if (fs.existsSync(navboxFile)) fs.copyFileSync(navboxFile, path.join(OUT, 'navboxes.yaml'));
+const navboxes = fs.existsSync(navboxFile) ? yaml.load(fs.readFileSync(navboxFile, 'utf8'))?.navboxes ?? [] : [];
+const helpLinks = helpPages.map(({ meta }) => `[[${config.help.namespace.name}:${meta.name}|${meta.name}]]`).join(' ・ ');
+save('navboxes.yaml', { navboxes: [...navboxes, { title: config.help.navboxTitle, groups: [{ links: helpLinks }] }] });
 
 const tree = (title, id, map) => [`- ${title} [id: ${id}]`, ...Object.entries(map).map(([name, cid]) => `  - ${name} [id: ${cid}]`)];
 save('categories.md', ['# Category Tree', '', '- 素幌世界 [id: world_root]',
   ...[...tree('地域', 'regions', REGIONS), ...tree('種別', 'types', TYPES), `- ${betaConfig.label}の資料 [id: beta]`].map((l) => `  ${l}`), ''].join('\n'));
-save('namespaces.yaml', { namespaces: [namespace] });
+save('namespaces.yaml', { namespaces: [namespace, config.help.namespace] });
 save('labels.yaml', {
   page: { caption: '', values: {
     idea: { text: config.ideaType, tone: 'warning', autolink: false, export: 'separate' },
@@ -192,6 +203,7 @@ save('navigation.yaml', { sidebar: [
     { label: config.messages['database.title'], path: '/db/' },
     { label: `${betaConfig.label}の資料`, path: '/categories/beta' },
     { label: config.messages['media.title'], path: '/media/' },
+    ...helpPages.map(({ meta }) => ({ label: meta.name, path: `/wiki/${config.help.namespace.id}-${meta.id}` })),
   ] },
   { title: '地域', items: cat(REGIONS) },
   { title: '種別', items: cat(TYPES) },
