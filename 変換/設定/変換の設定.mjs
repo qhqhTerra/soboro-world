@@ -27,6 +27,7 @@ export const convertConfig = {
   ideaType: 'アイディア',
 
   articleLead: 'この項目のWiki記事', // 同じ名前の記事があるとき、現行設定DBの項目の上に出す
+  navboxFile: 'Navbox.yaml', // 03_Wiki記事 の直下で、関連する記事をまとめた枠を書くファイル
   imageInfoFile: '画像の情報.yaml', // 03_Wiki記事/画像 の中で、作者や出典を書くファイル
 
   beta: {

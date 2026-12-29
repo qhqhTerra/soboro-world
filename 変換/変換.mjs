@@ -112,6 +112,7 @@ for (const { file, meta: m, body } of items) {
     name: m.name,
     ...(m.sort_key ? { sort_key: String(m.sort_key) } : {}), // 並べ替えの読み。書いてあれば渡すだけで、ここでは作らない
     ...(aliases.length + former.length > 0 ? { aliases: [...aliases, ...former] } : {}),
+    ...(m.former_ids ? { former_ids: list(m.former_ids).map((id) => `${namespace.id}-${id}`) } : {}), // 前のid。古いURLから今のページへ送る
     type: m.type,
     region: m.region,
     ...(m.start_year || m.end_year ? { era: `${m.start_year ?? ''}〜${m.end_year ?? ''}` } : {}),
@@ -162,7 +163,9 @@ for (const f of imageFiles) {
   fs.mkdirSync(path.dirname(to), { recursive: true });
   fs.copyFileSync(path.join(imageDir, f), to);
 }
-const hasImages = imageFiles.some((f) => f !== config.imageInfoFile);
+// 関連する記事をまとめた枠（Navbox）。キットの書き方のまま渡す
+const navboxFile = path.join(COPY, '記事', config.navboxFile);
+if (fs.existsSync(navboxFile)) fs.copyFileSync(navboxFile, path.join(OUT, 'navboxes.yaml'));
 
 const tree = (title, id, map) => [`- ${title} [id: ${id}]`, ...Object.entries(map).map(([name, cid]) => `  - ${name} [id: ${cid}]`)];
 save('categories.md', ['# Category Tree', '', '- 素幌世界 [id: world_root]',
@@ -188,7 +191,7 @@ save('navigation.yaml', { sidebar: [
     { label: 'メインページ', path: '/' },
     { label: config.messages['database.title'], path: '/db/' },
     { label: `${betaConfig.label}の資料`, path: '/categories/beta' },
-    ...(hasImages ? [{ label: config.messages['media.title'], path: '/media/' }] : []),
+    { label: config.messages['media.title'], path: '/media/' },
   ] },
   { title: '地域', items: cat(REGIONS) },
   { title: '種別', items: cat(TYPES) },

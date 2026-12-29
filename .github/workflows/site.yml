@@ -16,7 +16,7 @@ on:
 env:
   # サイトを作るのに使うキットのコミット。ブランチの名前は書かず、必ずコミットの番号を書く。
   # 新しいキットを使うときは、PCで確かめ、キットをGitHubへ送ってから、ここを書き換える。
-  KIT_COMMIT: c9d6b8f514b2537910185af0dbbf79a3acc8ba66
+  KIT_COMMIT: f6acf9218f908305845839c0979fa51b66fc8a3b
   ASTRO_TELEMETRY_DISABLED: "1"
 
 permissions:

@@ -1,10 +1,4 @@
 /** 素幌世界のサイトの名前と、使うキットの機能の選択。キットの site.config.mjs の代わりに読まれる。 */
-import fs from 'node:fs';
-import path from 'node:path';
-
-// 画像が1枚もない間は、画像の一覧を出さない（「変換したデータ」の media は、画像があるときだけ作られる。場所は 作る.mjs が WBK_DATA_DIR で渡す）
-const hasImages = fs.existsSync(path.join(process.env.WBK_DATA_DIR ?? '', 'media'));
-
 export const siteConfig = {
   siteName: '素幌世界',
   siteSubtitle: '共同創作の設定データベース',
@@ -18,7 +12,7 @@ export const siteConfig = {
     database: true,
     categories: true,
     stubs: false,
-    media: hasImages,
+    media: true,
     images: true, // 画像ごとのページ。記事の画像をクリックすると開く
     labels: false,
     openIssues: false,
@@ -26,6 +20,6 @@ export const siteConfig = {
     rss: false,
   },
   homepage: { showStatistics: false, showSearch: true, groupBy: 'region' },
-  database: { defaultSort: 'name', filters: ['type', 'region'] },
+  database: { defaultSort: 'name', filters: ['type', 'region'], fullTextSearch: true }, // fullTextSearch：本文も探せるようにする
   article: { backlinkMode: 'body', showEmptyFields: false, showEmptySections: false },
 };

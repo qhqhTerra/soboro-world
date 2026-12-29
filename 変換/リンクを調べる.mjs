@@ -26,8 +26,9 @@ const add = (problem, page) => problems.set(problem, [...(problems.get(problem) 
 
 let links = 0;
 for (const [page, html] of pages) {
-  for (const m of html.matchAll(/\s(?:href|src)="([^"]*)"/g)) {
-    const url = plain(m[1]);
+  const smaller = [...html.matchAll(/\ssrcset="([^"]*)"/g)].flatMap((m) => m[1].split(', ').map((s) => s.split(' ')[0])); // 画像の縮小版
+  for (const raw of [...[...html.matchAll(/\s(?:href|src)="([^"]*)"/g)].map((m) => m[1]), ...smaller]) {
+    const url = plain(raw);
     if (/^(https?:|mailto:|data:|\/\/)/.test(url)) continue;
     links++;
     const [address, fragment] = url.split('#');

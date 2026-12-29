@@ -50,7 +50,7 @@ const beta = readSource('設定変遷DB', fs.readdirSync(sources.beta, { recursi
   .map((f) => path.join(sources.beta, f)), 'doc_id', ['doc_id']);
 if (beta.length === 0) problems.push('設定変遷DB：取り込むファイルがない。正本の場所を確かめる');
 
-// Wiki記事は、直下の .md が記事で、「画像」フォルダが画像。まだ1本もなくてもよい
+// Wiki記事は、直下の .md が記事、「画像」フォルダが画像、Navbox.yaml が関連する記事の枠。まだ1本もなくてもよい
 const filesIn = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true }).map(String) : [])
   .filter((f) => path.basename(f) !== 'desktop.ini' && fs.statSync(path.join(dir, f)).isFile()) // desktop.ini は、Googleドライブが自動で作る
   .map((f) => f.replaceAll('\\', '/'));
@@ -59,8 +59,8 @@ const inArticles = filesIn(sources.articles);
 const articles = readSource('Wiki記事', inArticles
   .filter((f) => !f.includes('/') && f.endsWith('.md') && !config.notItem.test(f))
   .map((f) => path.join(sources.articles, f)), 'id', ['id', 'name', 'type', 'region']);
-const images = inArticles.filter((f) => f.startsWith('画像/')).map((f) => ({ file: f, data: fs.readFileSync(path.join(sources.articles, f)) }));
-for (const f of inArticles) if (!f.startsWith('画像/') && (f.includes('/') || !f.endsWith('.md'))) problems.push(`03_Wiki記事/${f}：記事は 03_Wiki記事 の直下に、画像は「画像」フォルダに置く`);
+const otherFiles = inArticles.filter((f) => f.startsWith('画像/') || f === config.navboxFile).map((f) => ({ file: f, data: fs.readFileSync(path.join(sources.articles, f)) }));
+for (const f of inArticles) if (!f.startsWith('画像/') && f !== config.navboxFile && (f.includes('/') || !f.endsWith('.md'))) problems.push(`03_Wiki記事/${f}：記事は 03_Wiki記事 の直下に、画像は「画像」フォルダに置く`);
 
 for (const { file, meta } of [...items, ...articles]) {
   if (meta.region && !config.regions[meta.region]) problems.push(`${file}：地域「${meta.region}」が「変換の設定」にない`);
@@ -74,7 +74,7 @@ if (problems.length > 0) {
 }
 
 let total = 0;
-for (const [name, sourceDocs] of [['items', items], ['beta', beta], ['記事', [...articles, ...images]]]) {
+for (const [name, sourceDocs] of [['items', items], ['beta', beta], ['記事', [...articles, ...otherFiles]]]) {
   const docs = sourceDocs.map((d) => ({ file: d.file, data: d.data ?? Buffer.from(d.text) }));
   const dir = path.join(COPY, name);
   fs.mkdirSync(dir, { recursive: true });
