@@ -156,7 +156,7 @@ for (const { file, meta, body } of articles) {
     link_mode: 'explicit_only',
   }, toKitImage(linkBetaMentions(body, file)), 'article');
 }
-// 画像と、その作者や出典を書いた一覧
+// 画像と、その投稿者や出典を書いた一覧
 const imageDir = path.join(COPY, '記事', '画像');
 const imageFiles = fs.existsSync(imageDir)
   ? fs.readdirSync(imageDir, { recursive: true }).map(String).filter((f) => path.basename(f) !== 'desktop.ini' && fs.statSync(path.join(imageDir, f)).isFile()) : [];
@@ -165,13 +165,18 @@ for (const f of imageFiles) {
   fs.mkdirSync(path.dirname(to), { recursive: true });
   fs.copyFileSync(path.join(imageDir, f), to);
 }
-// 使い方と書き方のページ。サイトの一部なので、正本からは取り込まず、「設定/ヘルプ」から直接読む
-const helpDir = path.join(HERE, '設定', config.help.folder);
-const helpPages = fs.readdirSync(helpDir).filter((f) => f.endsWith('.md')).map((f) => readDocument(path.join(helpDir, f)))
-  .sort((a, b) => a.meta.order - b.meta.order);
-for (const { meta: { id, order, ...rest }, body } of helpPages) {
-  saveEntity(`${config.help.namespace.id}-${id}`, { ...rest, namespace: config.help.namespace.id, link_mode: 'explicit_only' }, toKitImage(body), 'article');
-}
+// ヘルプと案内ページ。サイトの一部なので、正本からは取り込まず、「設定」の中のフォルダから直接読む
+const saveSitePages = ({ folder, namespace: { id: ns } }) => {
+  const dir = path.join(HERE, '設定', folder);
+  const pages = fs.readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'README.md').map((f) => readDocument(path.join(dir, f)))
+    .sort((a, b) => a.meta.order - b.meta.order);
+  for (const { meta: { id, order, ...rest }, body } of pages) {
+    saveEntity(`${ns}-${id}`, { ...rest, namespace: ns, link_mode: 'explicit_only' }, toKitImage(body), 'article');
+  }
+  return pages;
+};
+const helpPages = saveSitePages(config.help);
+saveSitePages(config.project);
 // 関連する記事をまとめた枠（Navbox）。キットの書き方のまま渡し、ヘルプの枠を足す
 const navboxFile = path.join(COPY, '記事', config.navboxFile);
 const navboxes = fs.existsSync(navboxFile) ? yaml.load(fs.readFileSync(navboxFile, 'utf8'))?.navboxes ?? [] : [];
@@ -181,7 +186,7 @@ save('navboxes.yaml', { navboxes: [...navboxes, { title: config.help.navboxTitle
 const tree = (title, id, map) => [`- ${title} [id: ${id}]`, ...Object.entries(map).map(([name, cid]) => `  - ${name} [id: ${cid}]`)];
 save('categories.md', ['# Category Tree', '', '- 素幌世界 [id: world_root]',
   ...[...tree('地域', 'regions', REGIONS), ...tree('種別', 'types', TYPES), `- ${betaConfig.label}の資料 [id: beta]`].map((l) => `  ${l}`), ''].join('\n'));
-save('namespaces.yaml', { namespaces: [namespace, config.help.namespace] });
+save('namespaces.yaml', { namespaces: [namespace, config.help.namespace, config.project.namespace] });
 save('labels.yaml', {
   page: { caption: '', values: {
     idea: { text: config.ideaType, tone: 'warning', autolink: false, export: 'separate' },
@@ -195,7 +200,7 @@ save('messages.yaml', {
   ...config.messages,
   ...(articles.length === 0 ? { 'home.articles.heading': { tone: 'hidden' } } : {}), // 記事がない間は、メインページの欄を出さない
 });
-fs.copyFileSync(path.join(HERE, '設定', 'licenses.yaml'), path.join(OUT, 'licenses.yaml'));
+for (const f of ['licenses.yaml', 'authors.yaml']) fs.copyFileSync(path.join(HERE, '設定', f), path.join(OUT, f));
 const cat = (map) => Object.entries(map).map(([label, id]) => ({ label, path: `/categories/${id}` }));
 save('navigation.yaml', { sidebar: [
   { title: '案内', items: [
@@ -207,7 +212,7 @@ save('navigation.yaml', { sidebar: [
   ] },
   { title: '地域', items: cat(REGIONS) },
   { title: '種別', items: cat(TYPES) },
-] });
+], footer: { red_link: `${config.help.namespace.id}:${config.helpWriting}` } });
 console.log(`記事 ${articles.length}、項目 ${items.length}、${betaConfig.label}の資料 ${beta.length} を変換した`);
 console.log(`${betaConfig.label}の資料の節へのリンク ${linked.length}、節が分からず資料の先頭につないだ案内 ${unlinked.length}`);
 if (process.argv.includes('節を見る')) for (const l of [...linked.map((x) => `${x.word} → ${x.heading}`), ...unlinked.map((x) => `先頭のまま：${x}`)]) console.log(l);

@@ -1,0 +1,6 @@
+# 参加者の名前の一覧。変換.mjs が、このファイルをそのままキットへ渡す。
+# 03_Wiki記事/画像 のすぐ下のフォルダの名前が、ここの id、display_name、match_names のどれかと同じなら、
+# その中の画像の投稿者は、その人になる。画面には display_name が出る。
+# GitHubに上げるファイルなので、公開してよい名前だけを書く。
+authors:
+  - { id: qhqhterra, display_name: qhqhTerra }

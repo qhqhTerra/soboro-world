@@ -8,6 +8,10 @@ export const convertConfig = {
 
   // 使い方と書き方のページ。「設定/ヘルプ」に書く。記事の一覧、検索、AI向けの出力には入らない
   help: { namespace: { id: 'help', name: 'ヘルプ', content: false }, folder: 'ヘルプ', navboxTitle: 'このWikiのヘルプ' },
+  helpWriting: '記事の書き方と見本', // いちばん下の案内ページの赤リンクを押すと開くヘルプ
+
+  // 著作権などの案内ページ。「設定/案内ページ」に書く。名前空間の名前は、キットがサイト名（素幌世界）にする
+  project: { namespace: { id: 'project', content: false }, folder: '案内ページ' },
 
   // 「更新者」と「どう更新したか」に出す文。【仮】ユーザーが決めた名前ではない。
   // 項目ごとに変えるときは、現行設定DBのMarkdownの front matter に次の項目を書く（どれも省略できる）
@@ -31,7 +35,7 @@ export const convertConfig = {
 
   articleLead: 'この項目のWiki記事', // 同じ名前の記事があるとき、現行設定DBの項目の上に出す
   navboxFile: 'Navbox.yaml', // 03_Wiki記事 の直下で、関連する記事をまとめた枠を書くファイル
-  imageInfoFile: '画像の情報.yaml', // 03_Wiki記事/画像 の中で、作者や出典を書くファイル
+  imageInfoFile: '画像の情報.yaml', // 03_Wiki記事/画像 の中で、投稿者や出典を書くファイル
 
   beta: {
     label: '設定変遷DB',
