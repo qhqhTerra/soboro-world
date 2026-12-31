@@ -10,7 +10,7 @@ upstream_origin: "[Googleドライブ/raw_export] Discordカテゴリ「シナ�
 priority_rule: "一次ログ原文を保持。公式DB（WW1データベース）および26/12/09 地域別基本要約と競合する場合は公式DB・最新確定を優先"
 derived_from: []
 updated: 2026-12-22
-ai_reading_rule: "未記述の現代一般インフラは2020年標準で補完可。"
+ai_reading_rule: "未記述の現代一般インフラは冷戦末期の標準で補完可。"
 ---
 
 # シナリオ003：第一次世界大戦 長文シナリオ集成（一次ログ原文まとめ）

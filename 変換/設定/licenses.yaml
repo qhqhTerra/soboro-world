@@ -11,8 +11,11 @@
 #     name: CC BY-SA 4.0
 #     url: https://creativecommons.org/licenses/by-sa/4.0/
 
-default: 未設定
+default: 著作権の案内
 
 licenses:
-  未設定:
-    text: ※設定するとライセンスがここに表示されます。
+  # ライセンスではなく、著作権の扱いを書いたページへの案内（中身は 案内ページ/著作権.md）
+  著作権の案内:
+    text: 著作権の扱いは「{license}」にあります。
+    name: 素幌世界:著作権
+    url: /soboro-world/wiki/project-copyright/

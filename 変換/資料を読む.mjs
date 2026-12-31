@@ -14,6 +14,9 @@ export const KIT = place.kit ?? path.join(HERE, '..', '..', 'wiki-kit', 'soboro-
 export const OUT = path.join(KIT, '..', '変換したデータ');
 /** 掲載データの置き場。items、beta、記事 は、現行設定DB、設定変遷DB、Wiki記事の写し */
 export const COPY = path.join(HERE, '..', '掲載データ');
+/** 記事を書く場所と項目の場所。正本があれば正本、GitHubから写しを取った人のところでは掲載データ */
+export const ARTICLES = place.sources?.articles ?? path.join(COPY, '記事');
+export const ITEMS = place.sources?.items ?? path.join(COPY, 'items');
 export const yaml = createRequire(path.join(KIT, 'package.json'))('js-yaml');
 
 export function readDocument(filePath) {

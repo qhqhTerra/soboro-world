@@ -10,7 +10,7 @@ upstream_origin: "[Googleドライブ/raw_export] Discordカテゴリ「シナ�
 priority_rule: "一次ログ原文を保持。検討・相談段階の議論と確定事項を区別し、最新設定は地域別基本要約を優先"
 derived_from: []
 updated: 2026-12-22
-ai_reading_rule: "未記述の現代一般インフラは2020年標準で補完可。"
+ai_reading_rule: "未記述の現代一般インフラは冷戦末期の標準で補完可。"
 ---
 
 # シナリオ005：大航海時代 長文シナリオ集成（一次ログ原文まとめ）

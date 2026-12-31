@@ -10,7 +10,7 @@ upstream_origin: "[Googleドライブ/raw_export] Discordカテゴリ「シナ�
 priority_rule: "一次ログ原文を保持。後日の名称訂正（26/10/30 グリーゼン王国等）および地域別基本要約の最新表記を優先"
 derived_from: []
 updated: 2026-12-22
-ai_reading_rule: "未記述の現代一般インフラは2020年標準で補完可。"
+ai_reading_rule: "未記述の現代一般インフラは冷戦末期の標準で補完可。"
 ---
 
 # シナリオ002：ヘルデン人統一問題 長文シナリオ集成（一次ログ原文まとめ）

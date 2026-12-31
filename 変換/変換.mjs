@@ -106,7 +106,8 @@ for (const { file, meta: m, body } of items) {
   const former = list(m.historical_names);
   const aliases = list(m.aliases).filter((a) => a !== m.name && !former.includes(a));
   const sources = list(m.derived_from).map((s) => sourceLine(s, file));
-  // 昔の国号は aliases にも入れる。記事に [[昔の国号]] と書いたときにも、赤リンクの横に項目へのリンクを出すため
+  const article = articles.find((a) => a.meta.name === m.name || a.meta.id === m.id); // 同じ対象の記事は、名前か id が同じ
+  // ほかの時代の名前は aliases にも入れる。記事に [[ほかの時代の名前]] と書いたときにも、赤リンクの横に項目へのリンクを出すため
   saveEntity(`${namespace.id}-${m.id}`, {
     namespace: namespace.id,
     name: m.name,
@@ -116,7 +117,7 @@ for (const { file, meta: m, body } of items) {
     type: m.type,
     region: m.region,
     ...(m.start_year || m.end_year ? { era: `${m.start_year ?? ''}〜${m.end_year ?? ''}` } : {}),
-    ...(former.length > 0 ? { extra_infobox: { 昔の国号: former } } : {}),
+    ...(former.length > 0 ? { extra_infobox: { [config.historicalNamesLabel]: former } } : {}),
     categories: [REGIONS[m.region], TYPES[m.type]],
     link_mode: 'explicit_only',
     ...(config.itemLicense ? { license: config.itemLicense } : {}),
@@ -128,7 +129,7 @@ for (const { file, meta: m, body } of items) {
       summary: String(m.update_note ?? config.defaultUpdateNote),
     }],
   }, [
-    ...(usedNames.has(m.name) ? [`> ${config.articleLead}：[[${m.name}]]`] : []),
+    ...(article ? [`> ${config.articleLead}：[[${article.meta.name}]]`] : []),
     linkBetaMentions(linkItems(body), file),
     ...(sources.length > 0 ? [`## ${config.sourcesHeading}`, sources.join('\n')] : []),
   ].join('\n\n'));

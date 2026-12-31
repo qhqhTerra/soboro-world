@@ -14,7 +14,7 @@ upstream_origin: "[Googleドライブ/raw_export] タナサフサ（29ch）＋�
 priority_rule: "26/12/09 運営確定コメント ＞ 公式Doc ＞ 要約前ログ ＞ 会議フォーラム要約"
 derived_from: []
 updated: 2026-12-28
-ai_reading_rule: "未記述の現代一般インフラは2020年標準で補完可。"
+ai_reading_rule: "未記述の現代一般インフラは冷戦末期の標準で補完可。"
 ---
 
 # 素幌世界 ファクトシート：タナサフサ州（全30チャンネル）

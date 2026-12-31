@@ -10,7 +10,7 @@ upstream_origin: "[Googleドライブ/raw_export] Discordカテゴリ「シナ�
 priority_rule: "一次ログ原文（創作ch ＞ 雑談ch）を保持。最新設定との差異は地域別基本要約および運営確定コメントを優先"
 derived_from: []
 updated: 2026-12-22
-ai_reading_rule: "未記述の現代一般インフラは2020年標準で補完可。"
+ai_reading_rule: "未記述の現代一般インフラは冷戦末期の標準で補完可。"
 ---
 
 # シナリオ001：啓蒙戦争 長文シナリオ集成（一次ログ原文まとめ）

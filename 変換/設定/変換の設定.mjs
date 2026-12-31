@@ -21,6 +21,9 @@ export const convertConfig = {
 
   itemLicense: '', // 現行設定DBの項目に付けるライセンス。licenses.yaml に書いた名前。空なら default のものが出る
 
+  // historical_names を出す行の見出し。「現代」の時期が動いても、国でないものでも通るように、「昔」や「国号」とは書かない
+  historicalNamesLabel: 'ほかの時代の名前',
+
   // 一覧をたどるためのカテゴリ。汎用キットのカテゴリのidは英数字なので、対応を決めておく
   regions: {
     リゲニア州: 'region_rigenia', タナサフサ州: 'region_tanasafusa', オーイッヒ州: 'region_oihhi',
@@ -28,7 +31,7 @@ export const convertConfig = {
   },
   types: {
     国家: 'type_country', 歴史上の国家: 'type_former_country', 出来事: 'type_event', 宗教: 'type_religion',
-    地域: 'type_region', 同盟: 'type_alliance', 民族: 'type_people', 思想: 'type_thought', 地理: 'type_geography',
+    地域: 'type_region', 同盟: 'type_alliance', 民族: 'type_people', 人物: 'type_person', 思想: 'type_thought', 地理: 'type_geography',
     アイディア: 'type_idea',
   },
   ideaType: 'アイディア',
@@ -102,6 +105,8 @@ export const convertConfig = {
     'footer.notice': { tone: 'hidden' }, // キットの「AI要約」の機能の説明。使っていないので出さない
     'article.banner.factsheet': { text: 'データベースのページです。Wiki記事ではありません。', tone: 'muted' },
     'article.infobox.id_label': { tone: 'hidden' },
+    'article.infobox.aliases_label': '別名・略称など', // 内包する地域など、別名とは言い切れない名前も入っている
+    'article.primary_author_label': '作者', // 記事の題名の下
     'article.provenance.heading': '更新の記録とデータ',
     'article.edit_history.summary': '更新の記録を表示',
     'article.edit_history.default_role': '更新者',
