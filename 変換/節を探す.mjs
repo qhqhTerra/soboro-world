@@ -18,8 +18,8 @@ export function readSections(body) {
 }
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const isCountryCode = (key) => /^(G\d{1,2}|\d{3}(-\d{3})*)$/.test(key);
-const codesIn = (s) => s.match(/(?<![A-Za-z0-9.])(?:G\d{1,2}|\d{3})(?![A-Za-z0-9.])/g) ?? [];
+const isCountryCode = (key) => /^([GK]\d{1,2}|\d{3}(-\d{3})*)$/.test(key);
+const codesIn = (s) => s.match(/(?<![A-Za-z0-9.])(?:[GK]\d{1,2}|\d{3})(?![A-Za-z0-9.])/g) ?? [];
 
 function findSection(sections, word) {
   // §5-1 は5節。2.1(5) は2.1節。第1〜2章 は第1章から

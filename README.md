@@ -5,7 +5,7 @@
 共同創作企画「素幌世界」のWikiに載せるデータと、それをWikiのページにするための変換を置く場所。
 はじめて触る人とAIは、ここから読む。
 
-Wiki記事や画像などの著作物の著作権は、それぞれの投稿者や作者にあります。データベース、アイディア、AIが書いた文章は、日本国の法律に基づいて扱います。くわしくは、Wikiの[著作権](https://qhqhterra.github.io/soboro-world/wiki/project-copyright/)と[免責事項](https://qhqhterra.github.io/soboro-world/wiki/project-disclaimer/)にあります。共通のライセンスはまだ決まっていません。2026年12月31日時点の写しです。
+Wiki記事や画像などの著作物の著作権は、それぞれの投稿者や作者にあります。データベース、アイディア、AIが書いた文章は、日本国の法律に基づいて扱います。くわしくは、Wikiの[著作権](https://qhqhterra.github.io/soboro-world/wiki/project-copyright/)と[免責事項](https://qhqhterra.github.io/soboro-world/wiki/project-disclaimer/)にあります。共通のライセンスはまだ決まっていません。2027年1月1日時点の写しです。
 
 正本は、企画のGoogleドライブの「素幌世界データベース」にある。GitHubにあるのは、その中の `06_soboro-world` フォルダの写しである。
 
