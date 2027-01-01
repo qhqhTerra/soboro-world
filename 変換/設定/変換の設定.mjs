@@ -36,6 +36,9 @@ export const convertConfig = {
   },
   ideaType: 'アイディア',
 
+  // データベースのページの題名の下に出す、切り替えのタブの名前。Wiki記事のページには出さない
+  tabs: { item: '現行設定DB', beta: '設定変遷DB', article: 'Wiki記事' },
+
   articleLead: 'この項目のWiki記事', // 同じ名前の記事があるとき、現行設定DBの項目の上に出す
   navboxFile: 'Navbox.yaml', // 03_Wiki記事 の直下で、関連する記事をまとめた枠を書くファイル
   imageInfoFile: '画像の情報.yaml', // 03_Wiki記事/画像 の中で、投稿者や出典を書くファイル
@@ -43,8 +46,9 @@ export const convertConfig = {
   beta: {
     label: '設定変遷DB',
     license: '', // 設定変遷DBの資料に付けるライセンス。書き方は itemLicense と同じ
-    // 載せるファイル。別冊（02b、03b、04b）と90番台は載せない。1つ目の括弧が番号、2つ目が題名
-    filePattern: /^SOBORO_(00|01|02a|03a|04a|S\d+[a-z]?)_(.+)\.md$/,
+    // 載せるファイル。90番台は載せない。1つ目の括弧が番号、2つ目が題名
+    filePattern: /^SOBORO_(0[0-4]a?|S\d+[a-z]?)_(.+)\.md$/,
+    itemSuffix: ' 設定変遷', // 国ごとのファイルの題名の終わり。番号だけの案内（SOBORO_01 など）は、これの付かない大州の資料を指す
     notice: 'これは設定変遷DBの資料（仮の要約と記録）です。古い設定や案も含みます。今の設定は、各項目のページを見てください。',
     // 本文の中で資料を案内するときの書き方。括弧の中が題名か番号
     mentions: [
@@ -59,8 +63,6 @@ export const convertConfig = {
   // derived_from に出てくる、このサイトにはない資料の呼び名
   otherSources: {
     'seesaa-wiki': 'Seesaa Wiki',
-    'soboro-02b-tanasafusa': 'タナサフサ州 増補別冊（このサイトにはない資料）',
-    'soboro-03b-rigenia-ext': 'リゲニア州 増補別冊（このサイトにはない資料）',
   },
   sourcesHeading: 'もとにした資料',
 

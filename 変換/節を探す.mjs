@@ -1,5 +1,5 @@
 /**
- * 設定変遷DBの資料への案内（例：soboro-04-oihhi-kajiya の「0.4、第2部 [523]」）を、該当する節へのリンクにする。
+ * 設定変遷DBの資料への案内（例：soboro-03a-rigenia の「2.1(5)、3.6」）を、該当する節へのリンクにする。
  * 節の番号、国の番号、見出しの名前、節の中の太字の項目名の順に探す。見つからない語は、書かれたとおりに残す。
  */
 const cleanHeading = (s) => s.replace(/\[\^[^\]]+\]/g, '').replace(/\*\*|`/g, '').trim();
@@ -22,10 +22,12 @@ const isCountryCode = (key) => /^([GK]\d{1,2}|\d{3}(-\d{3})*)$/.test(key);
 const codesIn = (s) => s.match(/(?<![A-Za-z0-9.])(?:[GK]\d{1,2}|\d{3})(?![A-Za-z0-9.])/g) ?? [];
 
 function findSection(sections, word) {
-  // §5-1 は5節。2.1(5) は2.1節。第1〜2章 は第1章から
+  // §5-1 は5節。2.1(5) は、「2.1(5) 」で始まる見出しがあればそこ、なければ2.1節。第1〜2章 は第1章から
   const key = word.replace(/^§(\d+)-\d+$/, '$1').replace(/^§/, '').replace(/\(\d+\)$/, '').replace(/^第(\d+)〜\d+章$/, '第$1章');
   const starts = (text) => sections.find((s) => s.heading.startsWith(text));
   const inBold = () => sections.find((s) => new RegExp(`^\\s*- (?:【[^】]+】)?\\*\\*${escape(key)}`, 'm').test(s.text));
+  if (/^\d+\.\d+\(\d+\)$/.test(word) && starts(`${word} `)) return starts(`${word} `);
+  if (/^E\d{2}$/.test(key)) return starts(`${key}：`); // 歴史的大国の番号
   if (/^\d{1,2}$/.test(key)) return word.startsWith('§') ? starts(`${key}. `) : undefined;
   if (/^\d+\.\d+$/.test(key)) return starts(`${key} `);
   if (/^(第.+[章部]|付録[A-Z])$/.test(key)) return starts(key);

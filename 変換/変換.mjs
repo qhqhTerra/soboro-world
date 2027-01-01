@@ -19,7 +19,8 @@ const readAll = (dir) =>
 const items = readAll('items');
 const beta = readAll('beta').map((d) => {
   const [, number, title] = d.file.match(betaConfig.filePattern);
-  return { ...d, id: d.meta.doc_id, number, name: title.replace(/_/g, ' '), sections: readSections(d.body) };
+  const name = title.replace(/_/g, ' ');
+  return { ...d, id: d.meta.doc_id, number: name.endsWith(betaConfig.itemSuffix) ? null : number, name, sections: readSections(d.body) };
 });
 
 // ---- Wiki記事。書き間違いがあれば、書き出す前に止まる ----
@@ -50,11 +51,23 @@ const itemByName = new Map(items.map((d) => [d.meta.name, d.meta.name]));
 for (const { meta } of items) {
   for (const a of [...list(meta.aliases), ...list(meta.historical_names)]) if (!itemByName.has(a)) itemByName.set(a, meta.name);
 }
-/** [[A]] と [[A|B]]（表の中では [[A\|B]]）を、[[データベース:項目名|表示]] にする。項目がなければ赤リンクのまま残す。 */
+/** 同じ対象の項目を持たない記事の、名前と別名 → 記事の名前。海のように、項目は1ページにまとめ、記事は1つずつ書いたもの */
+const articleByName = new Map();
+for (const { meta } of articles) {
+  if (items.some((d) => d.meta.name === meta.name || d.meta.id === meta.id)) continue;
+  for (const n of [meta.name, ...list(meta.aliases)]) if (!articleByName.has(n)) articleByName.set(n, meta.name);
+}
+const betaByFile = new Map(beta.map((d) => [d.file.replace(/\.md$/, ''), d]));
+/** [[A]] と [[A|B]]（表の中では [[A\|B]]）を、[[データベース:項目名|表示]] にする。A が設定変遷DBのファイル名なら、その資料へつなぐ。どちらでもなければ赤リンクのまま残す。
+ * A が項目の名前ではなく別名で、A という記事があれば、記事へつなぐ（まとめのページの先頭ではなく、その対象の説明が開く）。 */
 const linkItems = (body) =>
   body.replace(/\[\[([^\]|\\]+?)(?:\\?\|([^\]]+?))?\]\]/g, (full, target, label) => {
+    const doc = betaByFile.get(target.trim());
+    if (doc) return `[[${doc.id}|${(label ?? doc.name).trim()}]]`;
     const hit = itemByName.get(target.trim());
     if (!hit) return label ? `[[${target}|${label}]]` : full;
+    const article = hit !== target.trim() && articleByName.get(target.trim());
+    if (article) return `[[${article}|${(label ?? target).trim()}]]`;
     return `[[${fullName(hit)}|${(label ?? target).trim()}]]`;
   });
 
@@ -62,10 +75,10 @@ const linkItems = (body) =>
 const linked = []; // つないだ節
 const unlinked = []; // 節が見つからず、資料の先頭へのリンクだけになった案内
 const findBeta = (key) => beta.find((b) => [b.name, b.number].includes(key) || b.name === `${key}${betaConfig.mentionSuffix}`);
-/** 案内の文の中の節もつなぐ。資料の名前の後の「（S01）」「の」は飛ばし、「：」か括弧の閉じか次のリンクまでを見る。 */
+/** 案内の文の中の節もつなぐ。資料の名前の後の「（S01）」「の」は飛ばし、「：」か括弧の閉じか、次のリンクか案内までを見る。 */
 const linkBetaMentions = (body, file) =>
   betaConfig.mentions.reduce((text, pattern) => {
-    const withTail = new RegExp(`${pattern.source}((?:（(?:S\\d+[a-z]?|SOBORO_\\w+)）)?の?)((?:(?!\\[\\[)[^：）|\\n]){0,80})`, pattern.flags);
+    const withTail = new RegExp(`${pattern.source}((?:（(?:S\\d+[a-z]?|SOBORO_\\w+)）)?の?)((?:(?!\\[\\[|設定変遷DB|シナリオ集成|Discord|公式ドキュメント|建国申請)[^：）|\\n]){0,80})`, pattern.flags);
     return text.replace(withTail, (full, key, joint, tail) => {
       const mention = full.slice(0, full.length - joint.length - tail.length);
       const doc = findBeta(key);
@@ -90,6 +103,31 @@ function sourceLine(raw, file) {
   return `- ${config.otherSources[id] ?? id}${where}`;
 }
 
+// ---- 題名の下のタブ。現行設定DBの項目と設定変遷DBの資料のうち、同じ対象のものを行き来する ----
+const articleOf = (m) => articles.find((a) => a.meta.name === m.name || a.meta.id === m.id); // 同じ対象の記事は、名前か id が同じ
+const ownItemId = (b) => (b.number === null ? b.id.replace(/^soboro-\d+-/, '') : null); // 国ごとの資料の doc_id の終わりは、項目の id
+const itemIds = new Set(items.map((d) => d.meta.id));
+/** 項目と同じ対象を扱う資料。なければ undefined。宗教や戦争のように、多くの資料をもとにした項目には、決まった相手がない */
+function betaOf(m) {
+  const first = beta.find((b) => b.id === list(m.derived_from)[0]?.split(' ')[0]);
+  return beta.find((b) => ownItemId(b) === m.id)
+    ?? beta.find((b) => b.name === `${m.name}${betaConfig.mentionSuffix}`) // 出来事と同じ名前のシナリオ集成
+    ?? (first && ((first.number === null && !itemIds.has(ownItemId(first))) || m.name === m.region) ? first : undefined); // いくつかの国をまとめた資料と、大州の資料
+}
+const pairs = items.map(({ meta }) => ({ item: meta, doc: betaOf(meta) }));
+const tabLabel = (label, name, shown) => (name === shown ? label : `${label}：${name}`); // 相手の名前が違うときだけ、名前も出す
+const tabsOf = (item, doc, own) => {
+  const group = item ? [item] : pairs.filter((p) => p.doc === doc).map((p) => p.item);
+  const linkedArticles = group.map(articleOf).filter(Boolean);
+  const docName = doc?.name.replace(betaConfig.itemSuffix, '').replace(betaConfig.mentionSuffix, '');
+  const tabs = [
+    ...group.map((m) => ({ label: tabLabel(config.tabs.item, m.name, item ? m.name : docName), page: `${namespace.id}-${m.id}` })),
+    ...(doc ? [{ label: item ? tabLabel(config.tabs.beta, docName, item.name) : config.tabs.beta, page: doc.id }] : []),
+    ...linkedArticles.map((a) => ({ label: group.length > 1 ? `${config.tabs.article}：${a.meta.name}` : config.tabs.article, page: a.meta.id })),
+  ];
+  return tabs.some((t) => t.page !== own) ? { page_tabs: tabs } : {}; // 相手が1つもなければ、タブを出さない
+};
+
 // ---- 書き出し ----
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
@@ -106,7 +144,7 @@ for (const { file, meta: m, body } of items) {
   const former = list(m.historical_names);
   const aliases = list(m.aliases).filter((a) => a !== m.name && !former.includes(a));
   const sources = list(m.derived_from).map((s) => sourceLine(s, file));
-  const article = articles.find((a) => a.meta.name === m.name || a.meta.id === m.id); // 同じ対象の記事は、名前か id が同じ
+  const article = articleOf(m);
   // ほかの時代の名前は aliases にも入れる。記事に [[ほかの時代の名前]] と書いたときにも、赤リンクの横に項目へのリンクを出すため
   saveEntity(`${namespace.id}-${m.id}`, {
     namespace: namespace.id,
@@ -120,6 +158,7 @@ for (const { file, meta: m, body } of items) {
     ...(former.length > 0 ? { extra_infobox: { [config.historicalNamesLabel]: former } } : {}),
     categories: [REGIONS[m.region], TYPES[m.type]],
     link_mode: 'explicit_only',
+    ...tabsOf(m, pairs.find((p) => p.item === m).doc, `${namespace.id}-${m.id}`),
     ...(config.itemLicense ? { license: config.itemLicense } : {}),
     ...(m.type === config.ideaType ? { labels: ['idea'] } : {}),
     edit_history: [{
@@ -137,6 +176,7 @@ for (const { file, meta: m, body } of items) {
 for (const b of beta) {
   saveEntity(b.id, {
     name: b.name, ...(b.meta.sort_key ? { sort_key: String(b.meta.sort_key) } : {}), type: `${betaConfig.label}の資料`, categories: ['beta'], link_mode: 'explicit_only', labels: ['beta'],
+    ...tabsOf(null, b, b.id),
     ...(betaConfig.license ? { license: betaConfig.license } : {}),
   }, `> ${betaConfig.notice}\n\n${linkItems(b.body)}`);
 }
@@ -215,6 +255,7 @@ save('navigation.yaml', { sidebar: [
   { title: '種別', items: cat(TYPES) },
 ], footer: { red_link: `${config.help.namespace.id}:${config.helpWriting}` } });
 console.log(`記事 ${articles.length}、項目 ${items.length}、${betaConfig.label}の資料 ${beta.length} を変換した`);
+console.log(`切り替えのタブ：項目 ${pairs.filter((p) => p.doc || articleOf(p.item)).length}、${betaConfig.label}の資料 ${new Set(pairs.map((p) => p.doc).filter(Boolean)).size}`);
 console.log(`${betaConfig.label}の資料の節へのリンク ${linked.length}、節が分からず資料の先頭につないだ案内 ${unlinked.length}`);
 if (process.argv.includes('節を見る')) for (const l of [...linked.map((x) => `${x.word} → ${x.heading}`), ...unlinked.map((x) => `先頭のまま：${x}`)]) console.log(l);
 for (const w of warnings) console.log(`[注意] ${w}`);
